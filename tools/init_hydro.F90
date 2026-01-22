@@ -222,11 +222,15 @@ contains
           enddo
        enddo
      else
-!$OMP parallel do default(none) shared(ifirst,ilast,jfirst,jlast,km,pkz,cappa,rdg, &
+
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(ifirst,ilast,jfirst,jlast,km,pkz,cappa,rdg, &
 !$OMP                              q,                                              &
-#endif
 !$OMP                              delp,pt,delz)
+#else
+!$OMP parallel do default(none) shared(ifirst,ilast,jfirst,jlast,km,pkz,cappa,rdg, &
+!$OMP                              delp,pt,delz)
+#endif
        do k=1,km
           do j=jfirst,jlast
              do i=ifirst,ilast

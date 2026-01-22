@@ -1597,14 +1597,20 @@ contains
    call timing_on('GFS_TENDENCIES')
    call atmos_phys_qdt_diag(Atm(n)%q, Atm(n)%phys_diag, nt_dyn, dt_atmos, .true.)
 !--- put u/v tendencies into haloed arrays u_dt and v_dt
+#ifdef MULTI_GASES
 !$OMP parallel do default (none) &
 !$OMP              shared (rdt, n, nq, dnats, npz, ncnst, nwat, mygrid, u_dt, v_dt, t_dt,&
 !$OMP                      Atm, IPD_Control, IPD_Statein, IPD_Stateout, Atm_block, sphum, liq_wat, rainwat, ice_wat, &
-#ifdef MULTI_GASES
-!$OMP                      num_gas,                                                      &
-#endif
+!$OMP                      num_gas,
 !$OMP                      snowwat, graupel, nq_adv, flip_vc)   &
 !$OMP             private (nb, blen, i, j, k, k1, ix, im, q0, qwat, qt, tracer_name)
+#else
+!$OMP parallel do default (none) &
+!$OMP              shared (rdt, n, nq, dnats, npz, ncnst, nwat, mygrid, u_dt, v_dt, t_dt,&
+!$OMP                      Atm, IPD_Control, IPD_Statein, IPD_Stateout, Atm_block, sphum, liq_wat, rainwat, ice_wat, &
+!$OMP                      snowwat, graupel, nq_adv, flip_vc)   &
+!$OMP             private (nb, blen, i, j, k, k1, ix, im, q0, qwat, qt, tracer_name)
+#endif
    do nb = 1,Atm_block%nblks
 
 !SJL: perform vertical filling to fix the negative humidity if the SAS convection scheme is used
@@ -2132,19 +2138,22 @@ contains
 ! use most up to date atmospheric properties when running serially
 !---------------------------------------------------------------------
 ! SA-3D-TKE added IPD_Tbd (kyf)
+
+#ifdef MULTI_GASES
 !$OMP parallel do default (none) &
 !$OMP             shared  (Atm_block, Atm, IPD_Control, IPD_Statein, npz, nq, ncnst, sphum, liq_wat, &
 !$OMP                      IPD_Tbd, &
 !$OMP                      ice_wat, rainwat, snowwat, graupel, pk0inv, ptop,   &
 !$OMP                      pktop, zvir, mygrid, dnats, nq_adv, flip_vc) &
-#ifdef MULTI_GASES
-
 !$OMP             private (dm, nb, blen, i, j, ix, im, k1, kz, rTv, qgrs_rad, q_min, q_grs)
-
 #else
+!$OMP parallel do default (none) &
+!$OMP             shared  (Atm_block, Atm, IPD_Control, IPD_Statein, npz, nq, ncnst, sphum, liq_wat, &
+!$OMP                      IPD_Tbd, &
+!$OMP                      ice_wat, rainwat, snowwat, graupel, pk0inv, ptop,   &
+!$OMP                      pktop, zvir, mygrid, dnats, nq_adv, flip_vc) &
 !$OMP             private (dm, nb, blen, i, j, ix, im, k1, kz, rTv, qgrs_rad)
 #endif
-
    do nb = 1,Atm_block%nblks
 ! gas_phase_mass <-- prsl
 ! log(pe) <-- prsik

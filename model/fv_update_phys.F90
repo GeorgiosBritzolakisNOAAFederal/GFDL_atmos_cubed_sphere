@@ -327,16 +327,24 @@ module fv_update_phys_mod
        endif
     endif
 
+#ifdef MULTI_GASES
 !$OMP parallel do default(none) &
 !$OMP             shared(is,ie,js,je,npz,flagstruct,pfull,q_dt,sphum,q,qdiag,  &
 !$OMP                    nq,w_diff,dt,nwat,liq_wat,rainwat,ice_wat,snowwat,    &
 !$OMP                    graupel,hailwat,delp,cld_amt,hydrostatic,pt,t_dt,delz,adj_vmr,&
 !$OMP                    gama_dt,cv_air,ua,u_dt,va,v_dt,isd,ied,jsd,jed,       &
-#ifdef MULTI_GASES
 !$OMP                    nn, nm,                                               &
-#endif
 !$OMP                    conv_vmr_mmr,pe,ptop,gridstruct,phys_diag)                                         &
 !$OMP             private(cvm, qc, qstar, ps_dt, p_fac,tbad)
+#else
+!$OMP parallel do default(none) &
+!$OMP             shared(is,ie,js,je,npz,flagstruct,pfull,q_dt,sphum,q,qdiag,  &
+!$OMP                    nq,w_diff,dt,nwat,liq_wat,rainwat,ice_wat,snowwat,    &
+!$OMP                    graupel,hailwat,delp,cld_amt,hydrostatic,pt,t_dt,delz,adj_vmr,&
+!$OMP                    gama_dt,cv_air,ua,u_dt,va,v_dt,isd,ied,jsd,jed,       &
+!$OMP                    conv_vmr_mmr,pe,ptop,gridstruct,phys_diag)                                         &
+!$OMP             private(cvm, qc, qstar, ps_dt, p_fac,tbad)
+#endif
     do k=1, npz
 
       if (present(q_dt)) then
@@ -639,11 +647,14 @@ module fv_update_phys_mod
        call prt_maxmin('delp_a_update', delp, is, ie, js,  je, ng, npz, 0.01)
   endif
 
-!$OMP parallel do default(none) shared(is,ie,js,je,npz,pe,delp,peln,pk,ps,u_srf,v_srf, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,npz,pe,delp,peln,pk,ps,u_srf,v_srf, &
 !$OMP                                  q,                                              &
-#endif
 !$OMP                                  ua,va,pkz,hydrostatic)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,npz,pe,delp,peln,pk,ps,u_srf,v_srf, &
+!$OMP                                  ua,va,pkz,hydrostatic)
+#endif
    do j=js,je
       do k=2,npz+1
          do i=is,ie

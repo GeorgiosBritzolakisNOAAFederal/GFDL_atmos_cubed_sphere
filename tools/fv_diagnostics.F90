@@ -5105,12 +5105,16 @@ contains
 
    rdg = rdgas / grav
 
-!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 !$OMP                                  num_gas,                         &
-#endif
 !$OMP                                  peln,delz,ua,va,srh,z_bot,z_top) &
 !$OMP                          private(zh,uc,vc,dz,k0,k1,zh0,below)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
+!$OMP                                  peln,delz,ua,va,srh,z_bot,z_top) &
+!$OMP                          private(zh,uc,vc,dz,k0,k1,zh0,below)
+#endif
    do j=js,je
 
       do i=is,ie
@@ -5195,12 +5199,16 @@ contains
 
    rdg = rdgas / grav
 
-!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 !$OMP                                  num_gas,                               &
-#endif
 !$OMP                                  peln,delz,ua,va,srh,uc,vc,z_bot,z_top) &
 !$OMP                          private(zh,dz,k0,k1,zh0,below)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
+!$OMP                                  peln,delz,ua,va,srh,uc,vc,z_bot,z_top) &
+!$OMP                          private(zh,dz,k0,k1,zh0,below)
+#endif
    do j=js,je
 
       do i=is,ie
@@ -5272,13 +5280,18 @@ contains
 
    rdg = rdgas / grav
 
-!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 !$OMP                                  num_gas,               &
-#endif
 !$OMP                                  peln,delz,ua,va,uc,vc) &
 !$OMP                           private(zh,dz,usfc,vsfc,u6km,v6km,umn,vmn, &
 !$OMP                                  ushr,vshr,shrmag)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
+!$OMP                                  peln,delz,ua,va,uc,vc) &
+!$OMP                           private(zh,dz,usfc,vsfc,u6km,v6km,umn,vmn, &
+!$OMP                                  ushr,vshr,shrmag)
+#endif
    do j=js,je
       do i=is,ie
          zh = 0.
@@ -5358,12 +5371,16 @@ contains
 
    rdg = rdgas / grav
 
-!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
 !$OMP                                  num_gas,                         &
-#endif
 !$OMP                                  peln,delz,w,vort,uh,z_bot,z_top) &
 !$OMP                          private(zh,dz,zh0,below)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,km,hydrostatic,rdg,pt,zvir,sphum, &
+!$OMP                                  peln,delz,w,vort,uh,z_bot,z_top) &
+!$OMP                          private(zh,dz,zh0,below)
+#endif
    do j=js,je
 
       do i=is,ie
@@ -5802,12 +5819,16 @@ subroutine eqv_pot(theta_e, pt, delp, delz, peln, pkz, q, is, ie, js, je, ng, np
          zvir = 0.
     endif
 
-!$OMP parallel do default(none) shared(moist,pk0,pkz,cv_air,zvir,rdg,is,ie,js,je,npz, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(moist,pk0,pkz,cv_air,zvir,rdg,is,ie,js,je,npz, &
 !$OMP      qi,num_gas,                                                                   &
-#endif
 !$OMP      pt,q,delp,peln,delz,theta_e,hydrostatic)  &
 !$OMP      private(cappa,p_mb, r, e, t_l, capa)
+#else
+!$OMP parallel do default(none) shared(moist,pk0,pkz,cv_air,zvir,rdg,is,ie,js,je,npz, &
+!$OMP      pt,q,delp,peln,delz,theta_e,hydrostatic)  &
+!$OMP      private(cappa,p_mb, r, e, t_l, capa)
+#endif
     do k = 1,npz
        cappa = cappa_b
       do j = js,je
@@ -5899,12 +5920,17 @@ end subroutine eqv_pot
    area_l = area
    cv_air =  cp_air - rdgas
 
-!$OMP parallel do default(none) shared(te,nwat,is,ie,js,je,isd,ied,jsd,jed,km,ua,va,   &
+
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(te,nwat,is,ie,js,je,isd,ied,jsd,jed,km,ua,va,   &
 !$OMP          num_gas,                                                                &
-#endif
 !$OMP          w,q,pt,delp,delz,hs,cv_air,moist_phys,sphum,liq_wat,rainwat,ice_wat,snowwat,graupel,hailwat) &
 !$OMP          private(phiz,cvm, qc)
+#else
+!$OMP parallel do default(none) shared(te,nwat,is,ie,js,je,isd,ied,jsd,jed,km,ua,va,   &
+!$OMP          w,q,pt,delp,delz,hs,cv_air,moist_phys,sphum,liq_wat,rainwat,ice_wat,snowwat,graupel,hailwat) &
+!$OMP          private(phiz,cvm, qc)
+#endif
   do j=js,je
 
      do i=is,ie

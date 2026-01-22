@@ -672,11 +672,14 @@ module fv_nwp_nudge_mod
 
   if ( nudge_virt ) then
        rdt = 1./(tau_virt/factor + dt)
-!$OMP parallel do default(none) shared(is,ie,js,je,npz,kstart,kht,t_dt,prof_t,t_obs,zvir, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,npz,kstart,kht,t_dt,prof_t,t_obs,zvir, &
 !$OMP                                  num_gas,                                           &
-#endif
 !$OMP                                  q,pt,rdt,ps_fac,climate_nudging)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,npz,kstart,kht,t_dt,prof_t,t_obs,zvir, &
+!$OMP                                  q,pt,rdt,ps_fac,climate_nudging)
+#endif
      do k=kstart, kht
        if ( climate_nudging ) then
          do j=js,je
@@ -712,12 +715,16 @@ module fv_nwp_nudge_mod
 
   if ( nudge_hght .and. kht<npz ) then     ! averaged (in log-p) temperature
        rdt = factor_nwp*1. / (tau_hght/factor + dt)
-!$OMP parallel do default(none) shared(is,ie,js,je,npz,ak,h2,delp,kht,t_obs,q_obs,pt,zvir, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,npz,ak,h2,delp,kht,t_obs,q_obs,pt,zvir, &
 !$OMP                                  num_gas,                &
-#endif
 !$OMP                                  q,rdt,ps_fac,mask,t_dt,climate_nudging) &
 !$OMP                          private(pe2, peln )
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,npz,ak,h2,delp,kht,t_obs,q_obs,pt,zvir, &
+!$OMP                                  q,rdt,ps_fac,mask,t_dt,climate_nudging) &
+!$OMP                          private(pe2, peln )
+#endif
        do j=js,je
            do i=is,ie
               pe2(i,1) = ak(1)
@@ -2667,11 +2674,14 @@ module fv_nwp_nudge_mod
       enddo
     enddo
 
-!$OMP parallel do default(none) shared(k_breed,npz,is,ie,js,je,conserve_mom,u,v,delp, &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(k_breed,npz,is,ie,js,je,conserve_mom,u,v,delp, &
 !$OMP                                  kappax,                                        &
-#endif
 !$OMP                                  conserve_hgt,hydrostatic,pkz,pk,pt,peln)
+#else
+!$OMP parallel do default(none) shared(k_breed,npz,is,ie,js,je,conserve_mom,u,v,delp, &
+!$OMP                                  conserve_hgt,hydrostatic,pkz,pk,pt,peln)
+#endif
     do k=k_breed+1,npz
 
        if ( conserve_mom ) then

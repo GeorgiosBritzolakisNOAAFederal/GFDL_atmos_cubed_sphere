@@ -453,13 +453,18 @@ contains
          enddo
       enddo
     else
+#ifdef MULTI_GASES
 !$OMP parallel do default(none) shared(is,ie,js,je,isd,ied,jsd,jed,npz,dp1,zvir,q,q_con,sphum,liq_wat, &
 !$OMP                                  rainwat,ice_wat,snowwat,graupel,hailwat,pkz,flagstruct, &
-#ifdef MULTI_GASES
 !$OMP                                  kapad,                                          &
-#endif
 !$OMP                                  cappa,kappa,rdg,delp,pt,delz,nwat)              &
 !$OMP                          private(cvm,i,j,k)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,isd,ied,jsd,jed,npz,dp1,zvir,q,q_con,sphum,liq_wat, &
+!$OMP                                  rainwat,ice_wat,snowwat,graupel,hailwat,pkz,flagstruct, &
+!$OMP                                  cappa,kappa,rdg,delp,pt,delz,nwat)              &
+!$OMP                          private(cvm,i,j,k)
+#endif
        do k=1,npz
          if ( flagstruct%moist_phys ) then
            do j=js,je
@@ -1305,15 +1310,31 @@ contains
     call mpp_update_domains(w2f, domain)
                                         call timing_off('COMM_TOTAL')
 
-!$OMP parallel do default(none) shared(is,ie,js,je,kmax,pm,rf_cutoff,w,rf,u,v, &
 #ifdef HIWPP
-!$OMP                                  u00,v00, &
-#endif
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,kmax,pm,rf_cutoff,w,rf,u,v, &
+!$OMP                                  u00,v00, &
 !$OMP                                  q, &
-#endif
 !$OMP                                  convert,molecular_diffusion, consv_te, &
 !$OMP                                   hydrostatic,pt,ua,va,u2f,w2f,cp,rg,ptop,rcp,rcv)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,kmax,pm,rf_cutoff,w,rf,u,v, &
+!$OMP                                  u00,v00, &
+!$OMP                                  convert,molecular_diffusion, consv_te, &
+!$OMP                                   hydrostatic,pt,ua,va,u2f,w2f,cp,rg,ptop,rcp,rcv)
+#endif
+#else
+#ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,kmax,pm,rf_cutoff,w,rf,u,v, &
+!$OMP                                  q, &
+!$OMP                                  convert,molecular_diffusion, consv_te, &
+!$OMP                                   hydrostatic,pt,ua,va,u2f,w2f,cp,rg,ptop,rcp,rcv)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,kmax,pm,rf_cutoff,w,rf,u,v, &
+!$OMP                                  convert,molecular_diffusion, consv_te, &
+!$OMP                                   hydrostatic,pt,ua,va,u2f,w2f,cp,rg,ptop,rcp,rcv)
+#endif
+#endif
      do k=1,kmax
         if ( pm(k) < rf_cutoff ) then
 #ifdef HIWPP

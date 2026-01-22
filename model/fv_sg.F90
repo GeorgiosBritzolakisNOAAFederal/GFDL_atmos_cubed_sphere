@@ -199,20 +199,24 @@ contains
    m = 3
    fra = dt/real(tau)
 
+#ifdef MULTI_GASES
 !$OMP parallel do default(none) shared(im,is,ie,js,je,nq,kbot,qa,ta,sphum,ua,va,delp,peln,   &
 !$OMP                                  hydrostatic,pe,delz,g2,w,liq_wat,rainwat,ice_wat,     &
 !$OMP                                  snowwat,cv_air,m,graupel,hailwat,pkz,rk,rz,fra, t_max, t_min, &
-#ifdef MULTI_GASES
 !$OMP                                  u_dt,rdt,v_dt,xvir,nwat,km) &
-#else
-!$OMP                                  u_dt,rdt,v_dt,xvir,nwat)                              &
-#endif
 !$OMP                          private(kk,lcp2,icp2,tcp3,dh,dq,den,qs,qsw,dqsdt,qcon,q0,     &
 !$OMP                                  t0,u0,v0,w0,h0,pm,gzh,tvm,tmp,cpm,cvm,q_liq,q_sol,    &
-#ifdef MULTI_GASES
 !$OMP                                  rkx,rdx,rzx,c_air,                                    &
-#endif
 !$OMP                                  tv,gz,hd,te,ratio,pt1,pt2,tv1,tv2,ri_ref, ri,mc,km1)
+#else
+!$OMP parallel do default(none) shared(im,is,ie,js,je,nq,kbot,qa,ta,sphum,ua,va,delp,peln,   &
+!$OMP                                  hydrostatic,pe,delz,g2,w,liq_wat,rainwat,ice_wat,     &
+!$OMP                                  snowwat,cv_air,m,graupel,hailwat,pkz,rk,rz,fra, t_max, t_min, &
+!$OMP                                  u_dt,rdt,v_dt,xvir,nwat)                              &
+!$OMP                          private(kk,lcp2,icp2,tcp3,dh,dq,den,qs,qsw,dqsdt,qcon,q0,     &
+!$OMP                                  t0,u0,v0,w0,h0,pm,gzh,tvm,tmp,cpm,cvm,q_liq,q_sol,    &
+!$OMP                                  tv,gz,hd,te,ratio,pt1,pt2,tv1,tv2,ri_ref, ri,mc,km1)
+#endif
   do 1000 j=js,je
 
     do iq=1, nq
@@ -790,16 +794,24 @@ contains
    m = 3
    fra = dt/real(tau)
 
+#ifdef MULTI_GASES
 !$OMP parallel do default(none) shared(im,is,ie,js,je,nq,kbot,qa,ta,sphum,ua,va,delp,peln,     &
 !$OMP                                  hydrostatic,pe,delz,g2,w,liq_wat,rainwat,ice_wat,  &
 !$OMP                                  snowwat,cv_air,m,graupel,hailwat,pkz,rk,rz,fra,cld_amt,    &
 !$OMP                                  u_dt,rdt,v_dt,xvir,nwat)                 &
 !$OMP                          private(kk,lcp2,icp2,tcp3,dh,dq,den,qs,qsw,dqsdt,qcon,q0, &
 !$OMP                                  t0,u0,v0,w0,h0,pm,gzh,tvm,tmp,cpm,cvm, q_liq,q_sol,&
-#ifdef MULTI_GASES
 !$OMP                                  rkx,rdx,rzx,c_air                                  &
-#endif
 !$OMP                                  tv,gz,hd,te,ratio,pt1,pt2,tv1,tv2,ri_ref, ri,mc,km1)
+#else
+!$OMP parallel do default(none) shared(im,is,ie,js,je,nq,kbot,qa,ta,sphum,ua,va,delp,peln,     &
+!$OMP                                  hydrostatic,pe,delz,g2,w,liq_wat,rainwat,ice_wat,  &
+!$OMP                                  snowwat,cv_air,m,graupel,hailwat,pkz,rk,rz,fra,cld_amt,    &
+!$OMP                                  u_dt,rdt,v_dt,xvir,nwat)                 &
+!$OMP                          private(kk,lcp2,icp2,tcp3,dh,dq,den,qs,qsw,dqsdt,qcon,q0, &
+!$OMP                                  t0,u0,v0,w0,h0,pm,gzh,tvm,tmp,cpm,cvm, q_liq,q_sol,&
+!$OMP                                  tv,gz,hd,te,ratio,pt1,pt2,tv1,tv2,ri_ref, ri,mc,km1)
+#endif
   do 1000 j=js,je
 
     do iq=1, nq
@@ -1608,13 +1620,18 @@ contains
      endif
      lv00 = hlv0 - d0_vap*t_ice
 
-!$OMP parallel do default(none) shared(is,ie,js,je,kbot,qv,ql,qi,qs,qr,qg,dp,pt,       &
 #ifdef MULTI_GASES
+!$OMP parallel do default(none) shared(is,ie,js,je,kbot,qv,ql,qi,qs,qr,qg,dp,pt,       &
 !$OMP                                  qvi, num_gas,                                   &
-#endif
 !$OMP                                  lv00, d0_vap,hydrostatic,peln,delz,cv_air,sat_adj) &
 !$OMP                          private(dq,dq1,qsum,dp2,p2,pt2,qv2,ql2,qi2,qs2,qg2,qr2, &
 !$OMP                                  lcpk,icpk,qsw,dwsdt,sink,q_liq,q_sol,cpm)
+#else
+!$OMP parallel do default(none) shared(is,ie,js,je,kbot,qv,ql,qi,qs,qr,qg,dp,pt,       &
+!$OMP                                  lv00, d0_vap,hydrostatic,peln,delz,cv_air,sat_adj) &
+!$OMP                          private(dq,dq1,qsum,dp2,p2,pt2,qv2,ql2,qi2,qs2,qg2,qr2, &
+!$OMP                                  lcpk,icpk,qsw,dwsdt,sink,q_liq,q_sol,cpm)
+#endif
   do k=1, kbot
      do j=js, je
         do i=is, ie

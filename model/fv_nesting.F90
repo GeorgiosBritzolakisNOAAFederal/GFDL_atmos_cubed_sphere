@@ -1761,15 +1761,31 @@ end subroutine dealloc_nested_buffers
    rdg = -rdgas / grav
    cv_air =  cp_air - rdgas
 
-!$OMP parallel do default(none) shared(istart,iend,jstart,jend,npz,zvir,ptBC,sphumBC,delpBC,delzBC,liq_watBC,rainwatBC,ice_watBC,snowwatBC,graupelBC,hailwatBC, &
 #ifdef USE_COND
-!$OMP                                  q_conBC, &
 #ifdef MOIST_CAPPA
+!$OMP parallel do default(none) shared(istart,iend,jstart,jend,npz,zvir,ptBC,sphumBC,delpBC,delzBC,liq_watBC,rainwatBC,ice_watBC,snowwatBC,graupelBC,hailwatBC, &
+!$OMP                                  q_conBC, &
 !$OMP                                  cappaBC, &
-#endif
-#endif
 !$OMP                                  rdg, cv_air) &
 !$OMP                          private(dp1,q_liq,q_sol,q_con,cvm,pkz)
+#else
+!$OMP parallel do default(none) shared(istart,iend,jstart,jend,npz,zvir,ptBC,sphumBC,delpBC,delzBC,liq_watBC,rainwatBC,ice_watBC,snowwatBC,graupelBC,hailwatBC, &
+!$OMP                                  q_conBC, &
+!$OMP                                  rdg, cv_air) &
+!$OMP                          private(dp1,q_liq,q_sol,q_con,cvm,pkz)
+#endif
+#else
+#ifdef MOIST_CAPPA
+!$OMP parallel do default(none) shared(istart,iend,jstart,jend,npz,zvir,ptBC,sphumBC,delpBC,delzBC,liq_watBC,rainwatBC,ice_watBC,snowwatBC,graupelBC,hailwatBC, &
+!$OMP                                  cappaBC, &
+!$OMP                                  rdg, cv_air) &
+!$OMP                          private(dp1,q_liq,q_sol,q_con,cvm,pkz)
+#else
+!$OMP parallel do default(none) shared(istart,iend,jstart,jend,npz,zvir,ptBC,sphumBC,delpBC,delzBC,liq_watBC,rainwatBC,ice_watBC,snowwatBC,graupelBC,hailwatBC, &
+!$OMP                                  rdg, cv_air) &
+!$OMP                          private(dp1,q_liq,q_sol,q_con,cvm,pkz)
+#endif
+#endif
    do k=1,npz
    do j=jstart,jend
    do i=istart,iend
